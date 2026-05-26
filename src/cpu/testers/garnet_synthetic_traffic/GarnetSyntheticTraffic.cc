@@ -45,6 +45,7 @@
 #include "sim/stats.hh"
 #include "sim/system.hh"
 
+
 namespace gem5
 {
 
@@ -100,6 +101,9 @@ GarnetSyntheticTraffic::GarnetSyntheticTraffic(const Params &p)
     initTrafficType();
     if (trafficStringToEnum.count(trafficType) == 0) {
         fatal("Unknown Traffic Type: %s!\n", traffic);
+    }
+    else if (p.traffic_type == "incast"){
+        traffic = INCAST_;
     }
     traffic = trafficStringToEnum[trafficType];
 
@@ -236,6 +240,10 @@ GarnetSyntheticTraffic::generatePkt()
         dest_x = (src_x + (int) ceil(radix/2) - 1) % radix;
         dest_y = src_y;
         destination = dest_y*radix + dest_x;
+    } else if (traffic == INCAST_) {
+        unsigned mc_nodes[] = {0, 3, 12, 15};
+        unsigned random_index = random_mt.random<unsigned>(0, 3);
+        destination = mc_nodes[random_index];
     }
     else {
         fatal("Unknown Traffic Type: %s!\n", traffic);
